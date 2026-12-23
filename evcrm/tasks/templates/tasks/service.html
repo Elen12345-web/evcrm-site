@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>EVCRM — Сервис</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; padding: 0; margin: 0;  color: #333; color: #333; min-height: 100vh; position: relative; overflow-x: hidden;  background: linear-gradient(135deg, #e0f2f1 0%, #f1f8e9 100%); }
+        
+        
+        
+        
+        
+        
+         100% { transform: translate(50px, 50px) scale(1.1); } }
+        
+        .navbar { background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(15px); padding: 16px 24px; display: flex; gap: 24px; align-items: center; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); margin-bottom: 30px; border-bottom: 1px solid rgba(255,255,255,0.5); }
+        .navbar a { color: #475569; text-decoration: none; font-weight: 600; font-size: 15px; transition: all 0.2s ease; padding: 8px 16px; border-radius: 8px; }
+        .navbar a:hover { color: #0f172a; background: rgba(255, 255, 255, 0.5); }
+        .navbar a.active { color: white; background: #3b82f6; box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3); }
+        
+        .container { padding: 0 24px 40px 24px; max-width: 1400px; margin: 0 auto; position: relative; z-index: 1; }
+        h1 { color: #1e293b; font-weight: 800; margin: 0 0 20px 0; font-size: 32px; }
+
+        .add-form { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(10px); padding: 20px; border-radius: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 30px; display: flex; gap: 15px; flex-wrap: wrap; align-items: flex-end; border: 1px solid rgba(255,255,255,0.6); }
+        .form-group { display: flex; flex-direction: column; gap: 5px; }
+        .form-group label { font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase; }
+        .form-group input, .form-group select { padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-family: inherit; font-size: 14px; outline: none; }
+        .add-form button { padding: 10px 20px; background: #3b82f6; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; height: 42px; }
+        .add-form button:hover { background: #2563eb; }
+
+        table { width: 100%; border-collapse: separate; border-spacing: 0; background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(10px); border-radius: 16px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border: 1px solid rgba(255,255,255,0.6); }
+        th, td { padding: 15px 20px; text-align: left; border-bottom: 1px solid rgba(226, 232, 240, 0.5); }
+        th { background: rgba(248, 250, 252, 0.8); color: #475569; font-weight: 700; font-size: 11px; text-transform: uppercase; text-align: center; }
+        td { text-align: center; font-size: 14px; font-weight: 600; color: #1e293b; }
+        tr:last-child td { border-bottom: none; }
+        
+        .total-row { background: rgba(240, 253, 244, 0.8); font-weight: 800; font-size: 16px; color: #059669; }
+        .total-row td { border-top: 2px solid #10b981; }
+
+        /* Стили для выбора статуса прямо в таблице */
+        .inline-form select { padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-family: inherit; font-size: 13px; outline: none; cursor: pointer; background: white; }
+    
+select, .add-form select, form select, .month-filter select, .filters select, select.form-select{
+  padding:10px 14px !important;
+  border-radius:14px !important;
+  border:1.5px solid #c4b5fd !important;
+  background:#f5f3ff !important;
+  color:#4c1d95 !important;
+  font-weight:600 !important;
+  font-size:14px !important;
+  box-shadow:0 2px 6px rgba(139,92,246,.15);
+  appearance:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b5cf6' stroke-width='3'><polyline points='6 9 12 15 18 9'/></svg>") !important;
+  background-repeat:no-repeat !important;
+  background-position:right 12px center !important;
+  padding-right:36px !important;
+}
+select:focus{outline:none !important;border-color:#8b5cf6 !important;background:#fff !important;box-shadow:0 0 0 3px rgba(139,92,246,.25) !important}
+
+input[type="text"],input[type="number"],input[type="date"],textarea{
+  border-radius:14px !important;
+  border:1.5px solid #ddd6fe !important;
+  padding:10px 14px !important;
+}
+input[type="text"]:focus,input[type="number"]:focus,input[type="date"]:focus,textarea:focus{
+  outline:none !important;
+  border-color:#8b5cf6 !important;
+  box-shadow:0 0 0 3px rgba(139,92,246,.2) !important;
+}
+button[type="submit"], .btn-save, .btn-save-small{
+  border-radius:14px !important;
+}
+</style>
+</head>
+<body>
+    
+
+    <div class="navbar">
+        <a href="/">📋 Задачи</a>
+        <a href="/drivers/">🚚 Пробег и Топливо</a>
+        <a href="/salaries/">📅 График / ЗП</a>
+        <a href="/map/">🗺️ Карта</a>
+        <a href="/tk/">📦 ТК</a>
+        <a href="/service/" class="active">🛠️ Сервис</a>
+    </div>
+
+    <div class="container">
+        <h1>Сервис</h1>
+
+        <form method="POST" class="add-form">
+            {% csrf_token %}
+            <input type="hidden" name="add_service" value="1">
+            <div class="form-group">
+                <label>Дата</label>
+                <input type="date" name="date" required>
+            </div>
+            <div class="form-group">
+                <label>Номер сделки</label>
+                <input type="text" name="order_number" maxlength="20" placeholder="Введите номер" required>
+            </div>
+            <div class="form-group">
+                <label>Статус оплаты</label>
+                <select name="payment_type">
+                    <option value="client">Оплачено за счет клиента (10 Br)</option>
+                    <option value="company">Оплачено за счет компании (5 Br)</option>
+                    <option value="supplier">Оплачено за счет поставщика (9 Br)</option>
+                    <option value="no_defect">Без дефектов (2 Br)</option>
+                </select>
+            </div>
+            <button type="submit">Добавить запись</button>
+        </form>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Дата</th>
+                    <th>Номер</th>
+                    <th>Статус оплаты</th>
+                    <th>Стоимость</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                <tr>
+                    <td>{{ record.date|date:"d.m.Y" }}</td>
+                    <td>{{ record.order_number }}</td>
+                    <td>
+                        <!-- Форма для изменения статуса прямо в таблице -->
+                        <form method="POST" class="inline-form" style="display: flex; justify-content: center; align-items: center; gap: 5px;">
+                            {% csrf_token %}
+                            <input type="hidden" name="update_payment" value="1">
+                            <input type="hidden" name="record_id" value="{{ record.id }}">
+                            <select name="payment_type" onchange="this.form.submit()">
+                                <option value="client" {% if record.payment_type == 'client' %}selected{% endif %}>За счет клиента (10 Br)</option>
+                                <option value="company" {% if record.payment_type == 'company' %}selected{% endif %}>За счет компании (5 Br)</option>
+                                <option value="supplier" {% if record.payment_type == 'supplier' %}selected{% endif %}>За счет поставщика (9 Br)</option>
+                                <option value="no_defect" {% if record.payment_type == 'no_defect' %}selected{% endif %}>Без дефектов (2 Br)</option>
+                            </select>
+                        </form>
+                    </td>
+                    <td style="font-weight: 800; color: #3b82f6;">{{ record.price }} Br</td>
+                    <td>
+                        <form method="POST" style="display:inline;" onsubmit="return confirm('Удалить запись?');">
+                            {% csrf_token %}
+                            <input type="hidden" name="delete_service" value="1">
+                            <input type="hidden" name="record_id" value="{{ record.id }}">
+                            <button type="submit" style="background: none; border: none; cursor: pointer; font-size: 16px; color: #ef4444;">🗑</button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" style="padding: 30px; color: #64748b;">Пока нет записей.</td></tr>
+                {% endfor %}
+                
+                {% if records %}
+                <tr class="total-row">
+                    <td colspan="3" style="text-align: right;">ИТОГО ВСЕГО:</td>
+                    <td colspan="2" style="text-align: left; font-size: 18px;">{{ total_sum }} Br</td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

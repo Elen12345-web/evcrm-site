@@ -1,0 +1,377 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>EVCRM — Карта</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; padding: 0; margin: 0;        background: linear-gradient(135deg, #e0f2f1 0%, #f1f8e9 100%); }
+        
+        
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+                
+                
+                
+                
+        .navbar.hidden { transform: translateY(-100%); }
+        
+        
+        
+        
+        
+        .container { padding: 0 24px 20px 24px;          }
+        h1 { color: #f8fafc; font-weight: 800; margin: 0 0 20px 0; font-size: 32px; }
+
+        .controls { margin-bottom: 15px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; background: #1e293b; padding: 15px; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        
+        .search-box { position: relative; flex: 1; min-width: 300px; }
+        .search-box input { width: 100%; padding: 12px 15px; border: 1px solid #475569; border-radius: 8px; font-family: inherit; font-size: 14px; outline: none; box-sizing: border-box; }
+        .search-box input:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
+        
+        .suggestions { position: absolute; top: 100%; left: 0; right: 0; background: #1e293b; border: 1px solid #475569; border-top: none; border-radius: 0 0 8px 8px; max-height: 200px; overflow-y: auto; z-index: 1000; display: none; }
+        .suggestions div { padding: 10px 15px; cursor: pointer; font-size: 13px; border-bottom: 1px solid #f1f5f9; }
+        .suggestions div:hover { background: #0f172a; }
+        
+        .btn-mode { padding: 10px 20px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        .btn-mode.active { background: #3b82f6; color: white; box-shadow: 0 2px 4px rgba(59,130,246,0.3); }
+        .btn-mode:not(.active) { background: #1e293b; color: #cbd5e1; border: 1px solid #475569; }
+        
+        #map { height: 600px; width: 100%; border-radius: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-top: 15px; }
+        .info-panel { background: #1e293b; padding: 15px; border-radius: 8px; margin-top: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); display: none; }
+        .info-panel b { color: #f8fafc; }
+    
+select, .add-form select, form select, .month-filter select, .filters select, select.form-select{
+  padding:10px 14px !important;
+  border-radius:14px !important;
+  border:1.5px solid #c4b5fd !important;
+  background:#f5f3ff !important;
+  color:#4c1d95 !important;
+  font-weight:600 !important;
+  font-size:14px !important;
+  box-shadow:0 2px 6px rgba(139,92,246,.15);
+  appearance:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b5cf6' stroke-width='3'><polyline points='6 9 12 15 18 9'/></svg>") !important;
+  background-repeat:no-repeat !important;
+  background-position:right 12px center !important;
+  padding-right:36px !important;
+}
+select:focus{outline:none !important;border-color:#8b5cf6 !important;background:#fff !important;box-shadow:0 0 0 3px rgba(139,92,246,.25) !important}
+
+input[type="text"],input[type="number"],input[type="date"],textarea{
+  border-radius:14px !important;
+  border:1.5px solid #ddd6fe !important;
+  padding:10px 14px !important;
+}
+input[type="text"]:focus,input[type="number"]:focus,input[type="date"]:focus,textarea:focus{
+  outline:none !important;
+  border-color:#8b5cf6 !important;
+  box-shadow:0 0 0 3px rgba(139,92,246,.2) !important;
+}
+button[type="submit"], .btn-save, .btn-save-small{
+  border-radius:14px !important;
+}
+</style>
+
+    <style>
+        .navbar {
+                background: #ffffff;
+                border-bottom: 2px solid #0f172a;
+                padding: 16px 24px;
+                display: flex;
+                gap: 24px;
+                align-items: center;
+                margin-bottom: 30px;
+                position: sticky;
+                top: 0;
+                z-index: 100;
+            }
+            .navbar a {
+                color: #475569;
+                text-decoration: none;
+                font-weight: 700;
+                font-size: 15px;
+                transition: all 0.2s ease;
+                padding: 8px 16px;
+                border: 2px solid transparent;
+            }
+            .navbar a:hover { color: #0f172a; border-bottom: 2px solid #0f172a; }
+            .navbar a.active { color: #ffffff; background: #0f172a; }
+            
+        .navbar a { 
+            color: #cbd5e1; 
+            text-decoration: none; 
+            font-weight: 600; 
+            font-size: 15px; 
+            transition: all 0.2s ease; 
+            padding: 8px 16px; 
+            border-radius: 8px; 
+        }
+        .navbar a:hover { color: #0f172a; background: rgba(255, 255, 255, 0.5); }
+        .navbar a.active { color: white; background: #3b82f6; box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3); }
+    
+select, .add-form select, form select, .month-filter select, .filters select, select.form-select{
+  padding:10px 14px !important;
+  border-radius:14px !important;
+  border:1.5px solid #c4b5fd !important;
+  background:#f5f3ff !important;
+  color:#4c1d95 !important;
+  font-weight:600 !important;
+  font-size:14px !important;
+  box-shadow:0 2px 6px rgba(139,92,246,.15);
+  appearance:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b5cf6' stroke-width='3'><polyline points='6 9 12 15 18 9'/></svg>") !important;
+  background-repeat:no-repeat !important;
+  background-position:right 12px center !important;
+  padding-right:36px !important;
+}
+select:focus{outline:none !important;border-color:#8b5cf6 !important;background:#fff !important;box-shadow:0 0 0 3px rgba(139,92,246,.25) !important}
+
+input[type="text"],input[type="number"],input[type="date"],textarea{
+  border-radius:14px !important;
+  border:1.5px solid #ddd6fe !important;
+  padding:10px 14px !important;
+}
+input[type="text"]:focus,input[type="number"]:focus,input[type="date"]:focus,textarea:focus{
+  outline:none !important;
+  border-color:#8b5cf6 !important;
+  box-shadow:0 0 0 3px rgba(139,92,246,.2) !important;
+}
+button[type="submit"], .btn-save, .btn-save-small{
+  border-radius:14px !important;
+}
+</style>
+    <link rel="stylesheet" href="{% static 'tasks/css/crm.css' %}">
+</head>
+<body>
+    <div class="navbar">
+        <a href="/" title="Задачи"><span class="emoji">📋</span> Задачи</a>
+        <a href="/drivers/" title="Пробег и Топливо"><span class="emoji">🚚</span> Пробег и Топливо</a>
+        <a href="/salaries/" title="График / ЗП"><span class="emoji">📅</span> График / ЗП</a>
+        <a href="/map/" class="active" title="Маршрут"><span class="emoji">🗺️</span> Карта</a>
+        <a href="/tk/" title="ТК"><span class="emoji">📦</span> ТК</a>
+        <a href="/service/">🛠️ Сервис</a>
+    </div>
+
+    <div class="container">
+        <h1>Построение маршрута</h1>
+        
+        <div class="controls">
+            <div class="search-box">
+                <input type="text" id="address-input" placeholder="Введите адрес в Минске (например, ул. Притыцкого)..." autocomplete="off">
+                <div class="suggestions" id="suggestions"></div>
+            </div>
+            <button class="btn-mode" id="btn-add-warehouse" onclick="setMode('warehouse')">+ Сделать складом</button>
+            <button class="btn-mode active" id="btn-delivery" onclick="setMode('delivery')">🏁 Выгрузка</button>
+            <button class="btn-mode" style="background: #ef4444; color: white;" onclick="resetMap()">🗑️ Очистить</button>
+        </div>
+
+        <div id="map"></div>
+        <div class="info-panel" id="info-panel"></div>
+    </div>
+
+    <script>
+        var map = L.map('map').setView([53.9006, 27.5590], 12);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+            maxZoom: 19
+        }).addTo(map);
+
+        var startMarker = null;
+        var deliveryMarker = null;
+        var currentMode = 'delivery';
+        var routeLine = null;
+        var selectedLatLng = null;
+
+        // Показываем все существующие склады на карте при загрузке (с возможностью перетаскивания)
+        {% for w in warehouses %}
+            var marker = L.marker([{{ w.latitude }}, {{ w.longitude }}], {
+                icon: L.divIcon({className: 'custom-icon', html: '<span style="font-size: 24px;">📍</span>', iconSize: [30, 30]}),
+                draggable: true // <--- ВОТ ЭТО ДЕЛАЕТ МАРКЕР ПЕРЕТАСКИВАЕМЫМ
+            }).addTo(map).bindPopup("Склад: {{ w.name }}");
+            
+            // Если перетащить маркер, координаты обновятся (визуально)
+            marker.on('dragend', function(e) {
+                var newLatLng = e.target.getLatLng();
+                console.log("Новые координаты склада:", newLatLng);
+            });
+        {% endfor %}
+
+        // --- ПОИСК АДРЕСОВ (Автодополнение через Photon, только Минск) ---
+        const addressInput = document.getElementById('address-input');
+        const suggestionsBox = document.getElementById('suggestions');
+
+        addressInput.addEventListener('input', function() {
+            const query = this.value;
+            if (query.length < 3) {
+                suggestionsBox.style.display = 'none';
+                return;
+            }
+
+            // Запрос к Photon с ограничением по Минску
+            fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=5&lang=ru&lat=53.9006&lon=27.5590&zoom=12`)
+                .then(response => response.json())
+                .then(data => {
+                    suggestionsBox.innerHTML = '';
+                    if (data.features && data.features.length > 0) {
+                        suggestionsBox.style.display = 'block';
+                        data.features.forEach(feature => {
+                            const props = feature.properties;
+                            const coords = feature.geometry.coordinates;
+                            
+                            // Фильтруем, чтобы показывать только Минск
+                            if (props.city && props.city !== 'Минск' && props.state !== 'Минск') return;
+                            
+                            let addressText = props.name || props.street || '';
+                            if (props.street && props.name !== props.street) addressText += `, ${props.street}`;
+                            if (props.housenumber) addressText += `, ${props.housenumber}`;
+                            
+                            const div = document.createElement('div');
+                            div.textContent = addressText;
+                            div.onclick = function() {
+                                addressInput.value = addressText;
+                                suggestionsBox.style.display = 'none';
+                                selectedLatLng = [coords[1], coords[0]];
+                                
+                                // Ставим маркер на карте (тоже перетаскиваемый)
+                                placeMarker(selectedLatLng, addressText);
+                            };
+                            suggestionsBox.appendChild(div);
+                        });
+                    } else {
+                        suggestionsBox.style.display = 'none';
+                    }
+                })
+                .catch(err => console.error("Ошибка поиска:", err));
+        });
+
+        document.addEventListener('click', function(e) {
+            if (!addressInput.contains(e.target) && !suggestionsBox.contains(e.target)) {
+                suggestionsBox.style.display = 'none';
+            }
+        });
+
+        function placeMarker(latlng, name) {
+            if (currentMode === 'warehouse') {
+                if (startMarker) map.removeLayer(startMarker);
+                startMarker = L.marker(latlng, {
+                    icon: L.divIcon({className: 'custom-icon', html: '<span style="font-size: 24px;">📍</span>', iconSize: [30, 30]}),
+                    draggable: true
+                }).addTo(map).bindPopup('Склад: ' + name);
+            } else {
+                if (deliveryMarker) map.removeLayer(deliveryMarker);
+                deliveryMarker = L.marker(latlng, {
+                    icon: L.divIcon({className: 'custom-icon', html: '<span style="font-size: 24px;">🏁</span>', iconSize: [30, 30]}),
+                    draggable: true
+                }).addTo(map).bindPopup('Выгрузка: ' + name);
+            }
+            
+            if (startMarker && deliveryMarker) drawLine();
+        }
+
+        function setMode(mode) {
+            currentMode = mode;
+            document.getElementById('btn-add-warehouse').classList.toggle('active', mode === 'warehouse');
+            document.getElementById('btn-delivery').classList.toggle('active', mode === 'delivery');
+        }
+
+        function resetMap() {
+            if (startMarker) map.removeLayer(startMarker);
+            if (deliveryMarker) map.removeLayer(deliveryMarker);
+            if (routeLine) map.removeLayer(routeLine);
+            startMarker = null;
+            deliveryMarker = null;
+            routeLine = null;
+            selectedLatLng = null;
+            document.getElementById('info-panel').style.display = 'none';
+            addressInput.value = '';
+        }
+
+        function drawLine() {
+            var start = startMarker.getLatLng();
+            var end = deliveryMarker.getLatLng();
+
+            if (routeLine) map.removeLayer(routeLine);
+            
+            routeLine = L.polyline([start, end], {
+                color: '#3b82f6', weight: 4, dashArray: '10, 10', opacity: 0.8
+            }).addTo(map);
+
+            var distance = (start.distanceTo(end) / 1000).toFixed(1);
+            var panel = document.getElementById('info-panel');
+            panel.style.display = 'block';
+            panel.innerHTML = `<b>Маршрут (по прямой):</b><br>Расстояние: <b>${distance} км</b>`;
+            
+            map.fitBounds(routeLine.getBounds(), {padding: [50, 50]});
+        }
+    </script>
+
+    
+
+    <script>
+        let lastScrollTop = 0;
+        const navbar = document.querySelector('.navbar');
+
+        window.addEventListener('scroll', function() {
+            let scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+            
+            if (scrollTop > lastScrollTop && scrollTop > 100) {
+                navbar.classList.add('hidden');
+            } else {
+                navbar.classList.remove('hidden');
+            }
+            lastScrollTop = scrollTop;
+        });
+    </script>
+
+    
+</body>
+</html>

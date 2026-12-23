@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Учет ТК</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; padding: 0; margin: 0;    color: #333; min-height: 100vh; position: relative; overflow-x: hidden; }
+        
+        
+        
+        
+        
+        
+         100% { transform: translate(50px, 50px) scale(1.1); } }
+        
+        .navbar {
+                background: #ffffff;
+                border-bottom: 2px solid #0f172a;
+                padding: 16px 24px;
+                display: flex;
+                gap: 24px;
+                align-items: center;
+                margin-bottom: 30px;
+                position: sticky;
+                top: 0;
+                z-index: 100;
+            }
+            .navbar a {
+                color: #475569;
+                text-decoration: none;
+                font-weight: 700;
+                font-size: 15px;
+                transition: all 0.2s ease;
+                padding: 8px 16px;
+                border: 2px solid transparent;
+            }
+            .navbar a:hover { color: #0f172a; border-bottom: 2px solid #0f172a; }
+            .navbar a.active { color: #ffffff; background: #0f172a; }
+            
+        .navbar a { color: #cbd5e1; text-decoration: none; font-weight: 600; font-size: 15px; transition: all 0.2s ease; padding: 8px 16px; border-radius: 8px; }
+        .navbar a:hover { color: #0f172a; background: rgba(255, 255, 255, 0.5); }
+        .navbar a.active { color: white; background: #3b82f6; box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3); }
+        
+        .container { padding: 0 24px 40px 24px; max-width: 1400px; margin: 0 auto; }
+        h1 { color: #f8fafc; font-weight: 800; margin: 0 0 20px 0; font-size: 32px; }
+
+        .add-form { background: rgba(30, 41, 59, 0.8);  padding: 20px; border-radius: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 30px; display: flex; gap: 15px; flex-wrap: wrap; align-items: flex-end; border: 1px solid rgba(255,255,255,0.6); }
+        .form-group { display: flex; flex-direction: column; gap: 5px; }
+        .form-group label { font-size: 12px; font-weight: 700; color: #94a3b8; text-transform: uppercase; }
+        .form-group input { padding: 10px; border: 1px solid #475569; border-radius: 8px; font-family: inherit; font-size: 14px; outline: none; }
+        .add-form button { padding: 10px 20px; background: #3b82f6; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; height: 42px; }
+        .add-form button:hover { background: #2563eb; }
+
+        .stats { display: flex; gap: 20px; margin-bottom: 30px; flex-wrap: wrap; }
+        .stat-card {
+                background: #ffffff;
+                border: 2px solid #0f172a;
+                padding: 20px;
+                flex: 1;
+                min-width: 150px;
+                text-align: center;
+                box-shadow: 4px 4px 0px rgba(15, 23, 42, 1);
+            }
+        .stat-card h3 { margin: 0 0 10px 0; font-size: 11px; color: #94a3b8; text-transform: uppercase; font-weight: 700; }
+        .stat-card .value { font-size: 24px; font-weight: 800; color: #f8fafc; }
+
+        table { width: 100%; border-collapse: separate; border-spacing: 0; background: rgba(30, 41, 59, 0.8);  border-radius: 16px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border: 1px solid rgba(255,255,255,0.6); }
+        th, td { padding: 15px 20px; text-align: left; border-bottom: 1px solid rgba(51, 65, 85, 0.5); }
+        th { background: rgba(248, 250, 252, 0.8); color: #cbd5e1; font-weight: 700; font-size: 11px; text-transform: uppercase; text-align: center; }
+        td { text-align: center; font-size: 14px; font-weight: 600; color: #f8fafc; }
+        tr:last-child td { border-bottom: none; }
+        
+        .total-row { background: rgba(240, 253, 244, 0.8); font-weight: 800; font-size: 16px; color: #059669; }
+        .total-row td { border-top: 2px solid #10b981; }
+
+        /* Стили для редактируемых ячеек */
+        .editable-cell {
+            cursor: pointer;
+            transition: background 0.2s;
+            position: relative;
+        }
+        .editable-cell:hover {
+            background: rgba(59, 130, 246, 0.1);
+        }
+        .editable-cell input {
+            width: 60px;
+            padding: 4px;
+            text-align: center;
+            border: 1px solid #3b82f6;
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+            display: none;
+        }
+        .editable-cell input:focus {
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3);
+        }
+        .editable-cell.editing input {
+            display: block;
+        }
+        .editable-cell.editing span {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    
+            <div class="bg-blobs" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; overflow: hidden; pointer-events: none; opacity: 0.6;">
+                <svg viewBox="0 0 1440 320" style="position: absolute; bottom: 0; left: 0; width: 100%; height: auto;" preserveAspectRatio="none">
+                    <path fill="#3b82f6" fill-opacity="0.1" d="M0,160L48,170.7C96,181,192,203,288,208C384,213,480,203,576,181.3C672,160,768,128,864,138.7C960,149,1056,203,1152,208C1248,213,1344,171,1392,149.3L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path>
+                </svg>
+                <svg viewBox="0 0 1440 320" style="position: absolute; top: 0; left: 0; width: 100%; height: auto; transform: rotate(180deg);" preserveAspectRatio="none">
+                    <path fill="#8b5cf6" fill-opacity="0.1" d="M0,160L48,170.7C96,181,192,203,288,208C384,213,480,203,576,181.3C672,160,768,128,864,138.7C960,149,1056,203,1152,208C1248,213,1344,171,1392,149.3L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path>
+                </svg>
+            </div>
+            
+    <div class="navbar">
+        <a href="/">📋 Задачи</a>
+        <a href="/drivers/">🚚 Пробег и Топливо</a>
+        <a href="/salaries/">📅 График / ЗП</a>
+        <a href="/map/">🗺️ Карта</a>
+        <a href="/tk/" class="active">📦 ТК</a>
+    </div>
+
+    <div class="container">
+        <h1>Учет ТК (Белпочта / Европочта / Курьер / Д24 / СЭ)</h1>
+
+        <div class="stats">
+            <div class="stat-card"><h3>Белпочта / Европочта</h3><div class="value">{{ total_post }}</div></div>
+            <div class="stat-card"><h3>Курьер</h3><div class="value">{{ total_cr }}</div></div>
+            <div class="stat-card"><h3>ТК Д24/СЭ</h3><div class="value">{{ total_ds }}</div></div>
+        </div>
+
+        <form method="POST" class="add-form">
+            {% csrf_token %}
+            <input type="hidden" name="add_tk" value="1">
+            <div class="form-group">
+                <label>Дата</label>
+                <input type="date" name="date" required>
+            </div>
+            <div class="form-group">
+                <label>Белпочта/Европочта</label>
+                <input type="number" name="post_count" value="0" required>
+            </div>
+            <div class="form-group">
+                <label>Курьер</label>
+                <input type="number" name="courier_count" value="0" required>
+            </div>
+            <div class="form-group">
+                <label>ТК Д24/СЭ</label>
+                <input type="number" name="tk_ds_count" value="0" required>
+            </div>
+            <button type="submit">Добавить запись</button>
+        </form>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Дата</th>
+                    <th>Белпочта / Европочта</th>
+                    <th>Курьер</th>
+                    <th>ТК Д24/СЭ</th>
+                    <th>Итого</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                <tr id="row-{{ record.id }}">
+                    <td>{{ record.date|date:"d.m.Y" }}</td>
+                    
+                    <!-- Редактируемые ячейки -->
+                    <td class="editable-cell" data-record="{{ record.id }}" data-field="post_count" onclick="startEdit(this, {{ record.post_count }})">
+                        <span>{{ record.post_count }}</span>
+                        <input type="number" value="{{ record.post_count }}" onblur="saveEdit(this)" onkeydown="if(event.key==='Enter') this.blur()">
+                    </td>
+                    
+                    <td class="editable-cell" data-record="{{ record.id }}" data-field="courier_count" onclick="startEdit(this, {{ record.courier_count }})">
+                        <span>{{ record.courier_count }}</span>
+                        <input type="number" value="{{ record.courier_count }}" onblur="saveEdit(this)" onkeydown="if(event.key==='Enter') this.blur()">
+                    </td>
+                    
+                    <td class="editable-cell" data-record="{{ record.id }}" data-field="tk_ds_count" onclick="startEdit(this, {{ record.tk_ds_count }})">
+                        <span>{{ record.tk_ds_count }}</span>
+                        <input type="number" value="{{ record.tk_ds_count }}" onblur="saveEdit(this)" onkeydown="if(event.key==='Enter') this.blur()">
+                    </td>
+                    
+                    <td style="color: #3b82f6; font-weight: 800;" id="total-{{ record.id }}">
+                        {{ record.post_count|add:record.courier_count|add:record.tk_ds_count }}
+                    </td>
+                    <td>
+                        <!-- Кнопка удаления -->
+                        <form method="POST" style="display:inline;" onsubmit="return confirm('Удалить запись?');">
+                            {% csrf_token %}
+                            <input type="hidden" name="delete_tk" value="1">
+                            <input type="hidden" name="record_id" value="{{ record.id }}">
+                            <button type="submit" class="btn-icon" style="color: #ef4444; border: none; background: none; cursor: pointer;">🗑</button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" style="padding: 30px; color: #94a3b8;">Пока нет записей.</td></tr>
+                {% endfor %}
+                
+                {% if records %}
+                <tr class="total-row">
+                    <td colspan="1" style="text-align: right;">ИТОГО ВСЕГО:</td>
+                    <td>{{ total_post }}</td>
+                    <td>{{ total_cr }}</td>
+                    <td>{{ total_ds }}</td>
+                    <td style="font-size: 18px;">{{ total_post|add:total_cr|add:total_ds }}</td>
+                    <td></td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        function startEdit(cell, currentValue) {
+            // Если уже редактируется - не мешаем
+            if (cell.classList.contains('editing')) return;
+            
+            cell.classList.add('editing');
+            const input = cell.querySelector('input');
+            input.value = currentValue;
+            input.focus();
+            input.select();
+        }
+
+        function saveEdit(input) {
+            const cell = input.parentElement;
+            const recordId = cell.getAttribute('data-record');
+            const fieldName = cell.getAttribute('data-field');
+            const oldValue = cell.querySelector('span').textContent;
+            const newValue = input.value;
+
+            // Если значение не изменилось - просто выходим из режима редактирования
+            if (oldValue === newValue) {
+                cell.classList.remove('editing');
+                return;
+            }
+
+            // Отправляем AJAX запрос
+            fetch('', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: `update_field=1&record_id=${recordId}&field_name=${fieldName}&value=${newValue}`
+            })
+            .then(response => {
+                if (!response.ok) throw new Error('Server error');
+                return response.json();
+            })
+            .then(data => {
+                if (data.status === 'success') {
+                    cell.querySelector('span').textContent = newValue;
+                    cell.classList.remove('editing');
+                    document.getElementById('total-' + recordId).textContent = data.new_total;
+                    window.location.reload();
+                } else {
+                    alert('Ошибка: ' + data.message);
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert('Ошибка сети. Проверьте, запущен ли сервер.');
+                // Возвращаем старое значение в поле ввода
+                input.value = oldValue;
+                cell.classList.remove('editing');
+            });
+        }
+    </script>
+</body>
+</html>

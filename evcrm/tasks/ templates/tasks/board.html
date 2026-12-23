@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Моя доска</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; background: #f4f5f7; }
+        h1 { color: #172b4d; }
+        .board { display: flex; gap: 20px; margin-top: 20px; }
+        .column { background: #ebecf0; border-radius: 8px; padding: 15px; flex: 1; min-height: 300px; }
+        .column h2 { font-size: 18px; color: #172b4d; margin-top: 0; }
+        
+        /* Стили карточек */
+        .card { background: white; padding: 10px; margin-bottom: 10px; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); position: relative; }
+        .card h3 { margin: 0 0 5px 0; font-size: 16px; }
+        .card p { margin: 0; font-size: 14px; color: #5e6c84; }
+        
+        /* Цвета приоритетов */
+        .priority-high { border-left: 4px solid #eb5a46; }
+        .priority-medium { border-left: 4px solid #f2d600; }
+        .priority-low { border-left: 4px solid #61bd4f; }
+
+        /* Кнопка редактирования на карточке */
+        .edit-btn { position: absolute; top: 10px; right: 10px; background: none; border: none; cursor: pointer; font-size: 14px; color: #5e6c84; }
+        .edit-btn:hover { color: #0052cc; }
+
+        /* Форма редактирования (скрыта по умолчанию) */
+        .edit-form { display: none; flex-direction: column; gap: 5px; margin-top: 10px; }
+        .edit-form input, .edit-form select { padding: 5px; border: 1px solid #ccc; border-radius: 4px; }
+        .edit-form button { padding: 5px; background: #0052cc; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        
+        /* Класс для показа формы */
+        .card.show-edit .edit-form { display: flex; }
+        .card.show-edit h3, .card.show-edit p, .card.show-edit .edit-btn { display: none; }
+    </style>
+</head>
+<body>
+    <h1>Моя доска</h1>
+    
+    <!-- Форма добавления -->
+    <form method="POST" style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); display: flex; gap: 10px; flex-wrap: wrap;">
+        {% csrf_token %}
+        <input type="hidden" name="add_task" value="1">
+        <input type="text" name="title" placeholder="Название задачи" required style="padding: 8px; border: 1px solid #ccc; border-radius: 4px; flex: 1;">
+        <input type="text" name="description" placeholder="Описание" style="padding: 8px; border: 1px solid #ccc; border-radius: 4px; flex: 2;">
+        <select name="status" style="padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+            <option value="todo">Надо сделать</option>
+            <option value="in_progress">В работе</option>
+            <option value="done">Готово</option>
+        </select>
+        <select name="priority" style="padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+            <option value="low">Низкий</option>
+            <option value="medium" selected>Средний</option>
+            <option value="high">Высокий</option>
+        </select>
+        <button type="submit" style="padding: 8px 15px; background: #0052cc; color: white; border: none; border-radius: 4px; cursor: pointer;">+ Добавить</button>
+    </form>
+
+    <div class="board">
+        <!-- Колонка "Надо сделать" -->
+        <div class="column">
+            <h2>Надо сделать</h2>
+            {% for task in tasks %}
+                {% if task.status == 'todo' %}
+                    <div class="card priority-{{ task.priority }}" id="card-{{ task.id }}">
+                        <button class="edit-btn" onclick="toggleEdit('{{ task.id }}')">✎</button>
+                        <h3>{{ task.title }}</h3>
+                        <p>{{ task.description }}</p>
+                        <form method="POST" class="edit-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="edit_task" value="1">
+                            <input type="hidden" name="task_id" value="{{ task.id }}">
+                            <input type="text" name="title" value="{{ task.title }}" required>
+                            <input type="text" name="description" value="{{ task.description }}">
+                            <select name="status">
+                                <option value="todo" {% if task.status == 'todo' %}selected{% endif %}>Надо сделать</option>
+                                <option value="in_progress" {% if task.status == 'in_progress' %}selected{% endif %}>В работе</option>
+                                <option value="done" {% if task.status == 'done' %}selected{% endif %}>Готово</option>
+                            </select>
+                            <select name="priority">
+                                <option value="low" {% if task.priority == 'low' %}selected{% endif %}>Низкий</option>
+                                <option value="medium" {% if task.priority == 'medium' %}selected{% endif %}>Средний</option>
+                                <option value="high" {% if task.priority == 'high' %}selected{% endif %}>Высокий</option>
+                            </select>
+                            <button type="submit">Сохранить</button>
+                        </form>
+                    </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        <!-- Колонка "В работе" -->
+        <div class="column">
+            <h2>В работе</h2>
+            {% for task in tasks %}
+                {% if task.status == 'in_progress' %}
+                    <div class="card priority-{{ task.priority }}" id="card-{{ task.id }}">
+                        <button class="edit-btn" onclick="toggleEdit('{{ task.id }}')">✎</button>
+                        <h3>{{ task.title }}</h3>
+                        <p>{{ task.description }}</p>
+                        <form method="POST" class="edit-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="edit_task" value="1">
+                            <input type="hidden" name="task_id" value="{{ task.id }}">
+                            <input type="text" name="title" value="{{ task.title }}" required>
+                            <input type="text" name="description" value="{{ task.description }}">
+                            <select name="status">
+                                <option value="todo" {% if task.status == 'todo' %}selected{% endif %}>Надо сделать</option>
+                                <option value="in_progress" {% if task.status == 'in_progress' %}selected{% endif %}>В работе</option>
+                                <option value="done" {% if task.status == 'done' %}selected{% endif %}>Готово</option>
+                            </select>
+                            <select name="priority">
+                                <option value="low" {% if task.priority == 'low' %}selected{% endif %}>Низкий</option>
+                                <option value="medium" {% if task.priority == 'medium' %}selected{% endif %}>Средний</option>
+                                <option value="high" {% if task.priority == 'high' %}selected{% endif %}>Высокий</option>
+                            </select>
+                            <button type="submit">Сохранить</button>
+                        </form>
+                    </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        <!-- Колонка "Готово" -->
+        <div class="column">
+            <h2>Готово</h2>
+            {% for task in tasks %}
+                {% if task.status == 'done' %}
+                    <div class="card priority-{{ task.priority }}" id="card-{{ task.id }}">
+                        <button class="edit-btn" onclick="toggleEdit('{{ task.id }}')">✎</button>
+                        <h3>{{ task.title }}</h3>
+                        <p>{{ task.description }}</p>
+                        <form method="POST" class="edit-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="edit_task" value="1">
+                            <input type="hidden" name="task_id" value="{{ task.id }}">
+                            <input type="text" name="title" value="{{ task.title }}" required>
+                            <input type="text" name="description" value="{{ task.description }}">
+                            <select name="status">
+                                <option value="todo" {% if task.status == 'todo' %}selected{% endif %}>Надо сделать</option>
+                                <option value="in_progress" {% if task.status == 'in_progress' %}selected{% endif %}>В работе</option>
+                                <option value="done" {% if task.status == 'done' %}selected{% endif %}>Готово</option>
+                            </select>
+                            <select name="priority">
+                                <option value="low" {% if task.priority == 'low' %}selected{% endif %}>Низкий</option>
+                                <option value="medium" {% if task.priority == 'medium' %}selected{% endif %}>Средний</option>
+                                <option value="high" {% if task.priority == 'high' %}selected{% endif %}>Высокий</option>
+                            </select>
+                            <button type="submit">Сохранить</button>
+                        </form>
+                    </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Скрипт для показа формы редактирования -->
+    <script>
+        function toggleEdit(taskId) {
+            const card = document.getElementById('card-' + taskId);
+            card.classList.toggle('show-edit');
+        }
+    </script>
+</body>
+</html>
